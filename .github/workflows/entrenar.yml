@@ -1,0 +1,41 @@
+name: Validar pronóstico de aforos
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  evaluar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - run: python entrenar.py
+      - name: Verificar el modelo, la meta y las probabilidades
+        run: |
+          python - <<'PY'
+          import json, pickle
+          import pandas as pd
+          from datos import VARIABLES
+          from sklearn.metrics import accuracy_score
+          from entrenar import preparar, leer, ejemplos
+          with open("modelo.pkl","rb") as f:
+              m = pickle.load(f)
+          with open("resultados.json") as f:
+              r = json.load(f)
+          e = ejemplos(preparar(leer()))
+          prueba = e[e.fecha >= r["desde_prueba"]]
+          y = prueba.total.ge(r["umbral"])
+          a = accuracy_score(y,m.predict(prueba[VARIABLES]))
+          assert r["motor"] == "scikit-learn" and a >= .8 and abs(a-r["accuracy"]) < 1e-9
+          print(f"Accuracy verificado: {a:.2%}")
+          proba = m.predict_proba(pd.read_csv("siguiente.csv")[VARIABLES])
+          assert (abs(proba.sum(axis=1)-1)<1e-8).all()
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: modelo-y-resultados
+          path: |
+            modelo.pkl
+            resultados.json
