@@ -1,0 +1,24 @@
+{
+  "motor": "NumPy",
+  "filas_fuente": 19126,
+  "filas_limpias": 19126,
+  "entrenamiento": 13113,
+  "prueba": 3188,
+  "desde_prueba": "2024-05-01",
+  "hasta_prueba": "2026-02",
+  "umbral": 293270.0,
+  "accuracy": 0.9752195734002509,
+  "balanceada": 0.9632328453431758,
+  "persistencia": 0.9771016311166876,
+  "mayoritaria": 0.7669385194479298,
+  "matriz": [
+    [
+      2410,
+      35
+    ],
+    [
+      44,
+      699
+    ]
+  ]
+}
