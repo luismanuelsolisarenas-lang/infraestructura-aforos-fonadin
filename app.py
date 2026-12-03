@@ -2,6 +2,7 @@ import json
 import pickle
 import pandas as pd
 import streamlit as st
+from flujo import mostrar_flujo
 from groq import Groq, APIError
 from datos import RAIZ, CATALOGO, REZAGOS, VEHICULOS, VARIABLES
 
@@ -41,6 +42,9 @@ except (RuntimeError, ValueError, OSError) as error:
     st.error(str(error))
     st.link_button("Consultar el CSV oficial", CATALOGO)
     st.stop()
+mostrar_flujo(historial)
+st.divider()
+st.header("Pronóstico por tramo")
 if futuros.empty:
     st.warning("Ningún tramo tiene los cuatro meses históricos requeridos.")
     st.stop()
